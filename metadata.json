@@ -1,0 +1,7 @@
+{
+  "name": "Copy of AdReward ",
+  "description": "منصة متطورة لربح المكافآت من خلال مشاهدة الإعلانات، مع لوحة تحكم ذكية مدعومة بالذكاء الاصطناعي لتحليل الأرباح.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
