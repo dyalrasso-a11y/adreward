@@ -13,7 +13,8 @@ import {
   ArrowRight,
   CheckCircle2,
   X,
-  AlertCircle
+  AlertCircle,
+  Coins
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -41,6 +42,8 @@ const App: React.FC = () => {
   const [isWatching, setIsWatching] = useState(false);
   const [showRewardToast, setShowRewardToast] = useState(false);
   const [lastReward, setLastReward] = useState(0);
+
+  const WITHDRAWAL_MINIMUM = 20;
 
   // Fetch AI tips
   useEffect(() => {
@@ -167,6 +170,78 @@ const App: React.FC = () => {
     </div>
   );
 
+  const renderWallet = () => {
+    const progress = Math.min((stats.balance / WITHDRAWAL_MINIMUM) * 100, 100);
+    const isEligible = stats.balance >= WITHDRAWAL_MINIMUM;
+
+    return (
+      <div className="flex flex-col items-center justify-center h-full text-center space-y-4 animate-fadeIn">
+        <div className="p-6 bg-slate-900 rounded-full border border-slate-800 shadow-xl mb-4">
+          <Wallet size={64} className="text-blue-500" />
+        </div>
+        <h2 className="text-3xl font-bold text-white tracking-tight">المحفظة الرقمية</h2>
+        <p className="text-slate-400 max-w-md leading-relaxed">
+          يمكنك سحب أرباحك عندما يصل رصيدك إلى الحد الأدنى ({WITHDRAWAL_MINIMUM}$). 
+          نحن ندعم PayPal و Bitcoin و Vodafone Cash.
+        </p>
+
+        <div className="w-full max-w-xl glass-morphism p-10 rounded-[2.5rem] mt-8 shadow-2xl relative overflow-hidden group">
+          <div className="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+            <Coins size={120} className="text-blue-500" />
+          </div>
+
+          <div className="flex justify-between items-end mb-10 relative z-10">
+            <div className="text-right">
+              <p className="text-slate-400 text-sm font-medium mb-1">إجمالي الرصيد</p>
+              <p className="text-5xl font-black text-white tracking-tighter">${stats.balance.toFixed(2)}</p>
+            </div>
+            <div className="text-left bg-blue-600/10 border border-blue-500/20 text-blue-400 px-4 py-2 rounded-xl text-sm font-bold shadow-sm">
+              رتبة: فضية
+            </div>
+          </div>
+
+          <div className="relative z-10 space-y-3 mb-10">
+            <div className="flex justify-between items-center text-sm mb-2">
+              <span className="text-slate-400 font-bold">التقدم نحو السحب</span>
+              <span className="text-blue-400 font-black">{progress.toFixed(0)}%</span>
+            </div>
+            
+            <div className="h-4 w-full bg-slate-800/50 rounded-full overflow-hidden p-1 border border-slate-700/50 shadow-inner">
+              <div 
+                className="h-full bg-gradient-to-l from-blue-600 to-cyan-400 rounded-full transition-all duration-1000 ease-out shadow-lg shadow-blue-500/30"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+
+            <div className="flex justify-between items-center text-[10px] uppercase tracking-widest font-black text-slate-500 px-1">
+              <span>$0</span>
+              <span>الحد الأدنى: ${WITHDRAWAL_MINIMUM}</span>
+            </div>
+          </div>
+
+          <div className="space-y-4 relative z-10">
+            <button 
+              disabled={!isEligible}
+              className={`w-full py-4 rounded-2xl font-black text-lg transition-all transform active:scale-95 ${
+                isEligible 
+                ? 'bg-blue-600 text-white hover:bg-blue-500 shadow-xl shadow-blue-600/20' 
+                : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+              }`}
+            >
+              {isEligible ? 'سحب الرصيد الآن' : 'سحب الأرباح (مغلق)'}
+            </button>
+            {!isEligible && (
+              <div className="flex items-center justify-center space-x-2 rtl:space-x-reverse text-xs text-slate-500 bg-slate-900/40 py-2 rounded-lg">
+                <AlertCircle size={14} />
+                <span>متبقي ${(WITHDRAWAL_MINIMUM - stats.balance).toFixed(2)} للوصول للحد الأدنى</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="min-h-screen flex bg-slate-950 text-slate-200 overflow-hidden font-['Cairo']">
       {/* Sidebar */}
@@ -226,28 +301,7 @@ const App: React.FC = () => {
         <div className="flex-grow overflow-y-auto p-6 lg:p-10">
           {currentView === 'dashboard' && renderDashboard()}
           {currentView === 'ads' && renderAds()}
-          {currentView === 'wallet' && (
-             <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
-                <Wallet size={64} className="text-slate-700" />
-                <h2 className="text-2xl font-bold">المحفظة الرقمية</h2>
-                <p className="text-slate-400 max-w-md">يمكنك سحب أرباحك عندما يصل رصيدك إلى الحد الأدنى ($20). نحن ندعم PayPal و Bitcoin و Vodafone Cash.</p>
-                <div className="w-full max-w-lg glass-morphism p-8 rounded-3xl mt-6">
-                   <div className="flex justify-between items-end mb-6">
-                      <div className="text-right">
-                        <p className="text-slate-400 text-sm">رصيدك القابل للسحب</p>
-                        <p className="text-4xl font-black text-white">${stats.balance.toFixed(2)}</p>
-                      </div>
-                      <div className="text-left bg-blue-600/20 text-blue-400 px-4 py-2 rounded-xl text-sm font-bold">
-                        رتبة: فضية
-                      </div>
-                   </div>
-                   <div className="space-y-4">
-                      <button disabled className="w-full bg-slate-800 text-slate-500 py-4 rounded-2xl font-bold cursor-not-allowed">سحب الأرباح (قريباً)</button>
-                      <p className="text-xs text-slate-500">متبقي ${(20 - stats.balance).toFixed(2)} للوصول للحد الأدنى</p>
-                   </div>
-                </div>
-             </div>
-          )}
+          {currentView === 'wallet' && renderWallet()}
         </div>
       </main>
 
@@ -260,7 +314,7 @@ const App: React.FC = () => {
                 <AlertCircle className="text-blue-400" size={48} />
               </div>
               <h2 className="text-2xl font-bold text-white">تأكيد المشاهدة</h2>
-              <p className="text-slate-300">
+              <p className="text-slate-300 leading-relaxed">
                 هل أنت متأكد أنك تريد قضاء <span className="text-blue-400 font-bold">{pendingAd.duration} ثانية</span> لمشاهدة هذا الإعلان مقابل <span className="text-green-400 font-bold">${pendingAd.reward.toFixed(2)}</span>؟
               </p>
               <div className="w-full pt-6 grid grid-cols-2 gap-4">
@@ -324,7 +378,7 @@ const App: React.FC = () => {
       {/* Reward Toast */}
       {showRewardToast && (
         <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[60] animate-bounceIn">
-           <div className="bg-green-600 text-white px-8 py-4 rounded-full shadow-2xl flex items-center space-x-3 rtl:space-x-reverse">
+           <div className="bg-green-600 text-white px-8 py-4 rounded-full shadow-2xl flex items-center space-x-3 rtl:space-x-reverse border border-white/10">
               <CheckCircle2 size={24} />
               <div className="text-right">
                 <p className="font-bold">تمت إضافة المكافأة!</p>
@@ -367,9 +421,9 @@ interface StatCardProps {
 }
 
 const StatCard: React.FC<StatCardProps> = ({ title, value, icon, sub }) => (
-  <div className="glass-morphism p-5 rounded-3xl hover:border-blue-500/30 transition-colors">
+  <div className="glass-morphism p-5 rounded-3xl hover:border-blue-500/30 transition-colors group">
     <div className="flex justify-between items-start mb-4">
-      <div className="p-2 bg-slate-800 rounded-xl">{icon}</div>
+      <div className="p-2 bg-slate-800 rounded-xl group-hover:bg-blue-600/20 transition-colors">{icon}</div>
       <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${sub.includes('+') ? 'bg-green-500/10 text-green-400' : 'bg-slate-700 text-slate-400'}`}>
         {sub}
       </span>
